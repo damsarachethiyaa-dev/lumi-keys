@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_description">Lets Lumi Keys read the latest message in your open chat when you tap Reply, Meaning or Translate on the keyboard, so you do not have to copy it. Works only in WeChat, QQ, WhatsApp, Telegram, Messenger, Instagram, LINE and Signal. Nothing is stored. The message is sent to your chosen AI only after you tap one of those buttons.</string>
+</resources>
