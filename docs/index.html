@@ -26,11 +26,12 @@
     <span>Lumi Keys</span>
   </a>
   <nav>
+    <a href="#try">Try it</a>
     <a href="#feel">Typing</a>
     <a href="#sinhala">සිංහල</a>
     <a href="#clipboard">Clipboard</a>
     <a href="#ai">AI</a>
-    <a class="pill" href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">Download</a>
+    <a class="pill" data-apk href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">Download</a>
   </nav>
 </header>
 
@@ -43,13 +44,13 @@
       <h1 class="reveal"><span class="line">Type in</span><span class="line grad">pure light.</span></h1>
       <p class="lede reveal">Lumi Keys feels like the keyboard you already know, then goes further: keys that spring under your thumb, Sinhala the way you really type it, a clipboard that thinks ahead, and AI when you ask for it.</p>
       <div class="cta reveal">
-        <a class="btn primary" href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">
+        <a class="btn primary" data-apk href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
           Download APK
         </a>
-        <a class="btn ghost" href="#feel">See what it does</a>
+        <a class="btn ghost" href="#try">Try it here</a>
       </div>
-      <p class="fine reveal">Free · 576 KB · Android 7.0+ · no ads, no tracking</p>
+      <p class="fine reveal">Free · <span data-size>576 KB</span> · Android 7.0+ · no ads, no tracking</p>
     </div>
     <div class="scroll-hint" aria-hidden="true"><span></span>Scroll</div>
   </section>
@@ -61,6 +62,24 @@
       <span>Glide typing</span><i>✦</i><span>Singlish</span><i>✦</i><span>Wijesekara</span><i>✦</i><span>Smart clipboard</span><i>✦</i><span>Screenshot paste</span><i>✦</i><span>Emoji search</span><i>✦</i><span>AI rewrite</span><i>✦</i><span>Translate</span><i>✦</i><span>Key correction</span><i>✦</i><span>On-device learning</span><i>✦</i>
     </div>
   </div>
+
+  <!-- Try it -->
+  <section class="panel center" id="try" data-stage="1">
+    <div class="trywrap">
+      <p class="eyebrow">Try it here</p>
+      <h2>Type on it.</h2>
+      <div id="tryBox" data-skin="amoled">
+        <div class="tbar">
+          <div class="tseg" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="si">සිංහල</button></div>
+          <div class="tseg" role="group" aria-label="Theme"><button type="button" data-theme="amoled" class="on">AMOLED</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="violet">Violet</button></div>
+        </div>
+        <div class="tscreen"><div id="tryText" class="empty" tabindex="0" role="textbox" aria-multiline="true" aria-label="Text you typed"></div>
+          <div class="tactions"><button type="button" id="tryCopy">Copy</button><button type="button" id="tryClear">Clear</button></div></div>
+        <div class="tkb"><div id="tryStrip" aria-live="polite"></div><div id="tryKeys"></div></div>
+      </div>
+      <p class="fine" id="tryNote"></p>
+    </div>
+  </section>
 
   <!-- 2. Feel -->
   <section class="panel" id="feel" data-stage="1">
@@ -129,6 +148,7 @@
       <h2 class="reveal">AI that waits<br><span class="grad">until you ask.</span></h2>
       <p class="lede reveal">Fix a message, change its tone, translate it or draft a reply, right from the keyboard. Bring your own Gemini, Groq, DeepSeek or Claude key. It stays on your phone.</p>
       <div class="ai reveal" aria-label="AI tools demo">
+        <p class="example">Prepared examples. In the app this runs with your own API key.</p>
         <div class="tabs" id="aiTabs">
           <button class="on" data-i="0">Fix mistakes</button>
           <button data-i="1">Rewrite</button>
@@ -180,17 +200,24 @@
     </div>
   </section>
 
-  <!-- 7. Download -->
+  <!-- Download -->
   <section class="panel center last" id="download" data-stage="7">
     <div class="copy mid low">
       <h2 class="reveal big">Ready when<br><span class="grad">you are.</span></h2>
       <div class="cta reveal">
-        <a class="btn primary xl" href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">
+        <a class="btn primary xl" data-apk href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases/latest">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
-          Download Lumi Keys 1.1
+          <span>Download Lumi Keys <span data-version>1.1</span></span>
         </a>
       </div>
-      <p class="fine reveal">Open the APK on your phone, allow the install, then follow Setup in the app.</p>
+      <div class="getit reveal">
+        <ol class="steps">
+          <li><b>Download</b> the APK on your phone</li>
+          <li><b>Open it</b> and allow the install</li>
+          <li><b>Follow Setup</b> in the app to turn the keyboard on</li>
+        </ol>
+        <figure class="qr"><img src="media/qr.png" width="132" height="132" alt="QR code for the download page"><figcaption>On a computer? Scan with your phone.</figcaption></figure>
+      </div>
     </div>
     <footer>
       <span>&copy; 2026 Lumi Keys &middot; Free for Android</span>
@@ -202,5 +229,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="site.js"></script>
+<script src="try.js"></script>
 </body>
 </html>
