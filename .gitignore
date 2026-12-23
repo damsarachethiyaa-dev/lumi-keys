@@ -1,0 +1,23 @@
+# Build output and local machine files
+.gradle/
+build/
+app/build/
+local.properties
+local.properties.bak
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+# Signing keys and secrets never go in the repo
+*.jks
+*.keystore
+keystore.properties
+
+# Personal / local only
+backup/
+design/phone-*.png
+
+# Built APKs are published as GitHub release files, not committed
+dist/

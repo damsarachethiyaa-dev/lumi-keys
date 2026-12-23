@@ -1,7 +1,7 @@
 <div align="center">
 
   <a href="https://damsarachethiyaa-dev.github.io/lumi-keys/">
-    <img src="media/app-logo.svg" width="112" alt="Lumi Keys icon" />
+    <img src="docs/media/app-logo.svg" width="112" alt="Lumi Keys icon" />
   </a>
 
   # Lumi Keys
@@ -30,13 +30,13 @@
   </p>
 
   <p>
-    <a href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases"><img src="media/readme-stats.svg" width="606" alt="Total downloads, 25 thousand Sinhala words, latest release" /></a>
+    <a href="https://github.com/damsarachethiyaa-dev/lumi-keys/releases"><img src="docs/media/readme-stats.svg" width="606" alt="Total downloads, 25 thousand Sinhala words, latest release" /></a>
   </p>
 
   <br />
 
   <a href="https://damsarachethiyaa-dev.github.io/lumi-keys/">
-    <img src="media/hero.png" width="92%" alt="Lumi Keys website preview" />
+    <img src="docs/media/hero.png" width="92%" alt="Lumi Keys website preview" />
   </a>
 
 </div>
@@ -64,24 +64,24 @@ Most keyboards either look great or know your language, and the smart ones send 
 <table>
 <tr>
 <td width="50%" align="center">
-<img src="media/typing.png" width="100%" alt="Typing feel" />
+<img src="docs/media/typing.png" width="100%" alt="Typing feel" />
 <br><b>⌨️ Every key, alive</b><br>
 <sub>Keys sink, glow and spring back. Glide typing, key correction for off-centre taps, and on-device learning.</sub>
 </td>
 <td width="50%" align="center">
-<img src="media/sinhala.png" width="100%" alt="Sinhala typing" />
+<img src="docs/media/sinhala.png" width="100%" alt="Sinhala typing" />
 <br><b>🇱🇰 Sinhala, the way you type it</b><br>
 <sub>Singlish with Helakuru's rules or Wijesekara. English and Sinhala mix freely, word by word.</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
-<img src="media/clipboard.png" width="100%" alt="Clipboard and screenshots" />
+<img src="docs/media/clipboard.png" width="100%" alt="Clipboard and screenshots" />
 <br><b>📋 Copy. Capture. Paste.</b><br>
 <sub>Copied text, phone numbers and screenshots as chips above the keys, plus a clipboard with Recent and Pinned.</sub>
 </td>
 <td width="50%" align="center">
-<img src="media/ai.png" width="100%" alt="AI tools" />
+<img src="docs/media/ai.png" width="100%" alt="AI tools" />
 <br><b>✨ AI that waits until you ask</b><br>
 <sub>Fix mistakes, rewrite the tone, translate (Sinhala ⇄ English) or draft a reply, with your own key.</sub>
 </td>
@@ -121,3 +121,22 @@ Most keyboards either look great or know your language, and the smart ones send 
 English word list: FrequencyWords by Hermit Dave · Sinhala word counts: Sinhala Wikipedia · CC BY-SA 4.0</sub>
 
 </div>
+
+---
+
+## Building from source
+
+```
+gradlew.bat assembleRelease
+```
+
+Set `sdk.dir` in `local.properties` to your Android SDK. Release builds are signed with the local debug keystore
+(`~/.android/debug.keystore`) so they update debug installs in place; use your own key for a public store.
+
+
+## Credits
+
+English word list: FrequencyWords by Hermit Dave (CC BY-SA 4.0). Sinhala word counts from Sinhala Wikipedia
+(CC BY-SA 4.0). See `design/WORDLIST-LICENSE.txt`.
+
+Code released under the [MIT License](LICENSE).

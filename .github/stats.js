@@ -56,7 +56,7 @@ ${parts}
   </g>
 </svg>
 `;
-  const out = path.join(__dirname, "..", "media", "readme-stats.svg");
+  const out = path.join(__dirname, "..", "docs", "media", "readme-stats.svg");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, svg);
   console.log(`${repo}: ${total} downloads (${cfg.pastDownloads} before + ${live} here), latest ${latest && latest.tag_name}`);

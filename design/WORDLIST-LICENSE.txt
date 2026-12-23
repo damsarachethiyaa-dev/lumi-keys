@@ -1,0 +1,14 @@
+app/src/main/assets/words.txt is built by design/build_words.py from
+FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords),
+file content/2018/en/en_50k.txt, built from OpenSubtitles.
+The word lists are licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: non-letter entries removed, split contractions ("don" + "'t") joined back,
+extra contractions added with estimated counts, "i" written as "I".
+
+app/src/main/assets/si_words.txt is a hand-written list of everyday spoken/chat Sinhala words written for
+Lumi Keys (counts are rank-based estimates). The FrequencyWords Sinhala list was not used: its words have
+the vowel signs stripped (for example "කරනව" for "කරනවා").
+
+Sinhala word list (app/src/main/assets/si_words.txt): about 400 everyday chat words written for Lumi Keys,
+plus the 25,000 most common words counted from Sinhala Wikipedia (dump of 2026-11-01), which is licensed
+under CC BY-SA 4.0 by Wikipedia contributors (https://si.wikipedia.org). Only word counts are used.
