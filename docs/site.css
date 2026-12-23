@@ -216,3 +216,75 @@ footer a { color: var(--dim); text-decoration: underline; text-underline-offset:
   .panel.hscroll { height: auto; } .hpin { position: static; height: auto; padding: 110px 0 60px; }
   .htrack { width: auto; flex-wrap: wrap; } .hbar { display: none; }
 }
+
+/* ---------- try-it keyboard ---------- */
+#stage { transition: opacity .4s; } #stage.away { opacity: 0; }
+#try { flex-direction: column; padding: 90px 16px 50px; }
+.trywrap { width: min(680px, 100%); margin: 0 auto; }
+.trywrap h2 { margin-bottom: 20px; }
+#tryBox { --bg: #000; --k: #2e2e2e; --fn: #141414; --fg: #fff; --sub: #a8a8a8; --ac: #91c9c4; --on: #06201e; --ch: #191919;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 26px; padding: 12px; text-align: left; }
+#tryBox[data-skin="dark"] { --bg: #1a1b20; --k: #2f3036; --fn: #45464c; --fg: #f1f0f7; --sub: #cacad1; --ac: #d9e2ff; --on: #1a1b20; --ch: #2f3036; }
+#tryBox[data-skin="light"] { --bg: #f1f0f7; --k: #fff; --fn: #dce2f9; --fg: #1a1b20; --sub: #48494d; --ac: #b0c6ff; --on: #1a1b20; --ch: #dce2f9; }
+#tryBox[data-skin="violet"] { --bg: #160d28; --k: #2e1f4a; --fn: #241839; --fg: #fff; --sub: #b7a8d6; --ac: #ff8ad0; --on: #3a0b2a; --ch: #2e1f4a; }
+#tryBox button { font: inherit; border: 0; cursor: pointer; color: inherit; touch-action: manipulation; }
+#tryBox button:focus-visible, #tryText:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.tbar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tseg { display: flex; gap: 4px; }
+.tseg button, .tactions button { background: var(--ch); border-radius: 99px; height: 32px; padding: 0 12px; font-size: 13px; }
+#tryBox .tseg button.on { background: var(--ac); color: var(--on); font-weight: 600; }
+.tscreen { border: 1px solid #8884; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+#tryText { height: 84px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 20px; }
+#tryText.empty::before { content: "Tap the keys below…"; color: var(--sub); opacity: .6; }
+#tryText:focus::after { content: ""; display: inline-block; width: 2px; height: 1em; background: var(--ac); vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.tactions { display: flex; gap: 6px; justify-content: flex-end; }
+#tryStrip { display: flex; gap: 6px; overflow-x: auto; height: 46px; align-items: center; scrollbar-width: none; }
+#tryBox .tchip { background: var(--ch); border-radius: 17px; height: 34px; padding: 0 14px; font-size: 14px; white-space: nowrap; flex: none; }
+#tryBox .tchip.main { background: var(--ac); color: var(--on); font-weight: 600; }
+.trow { display: flex; gap: 5px; margin-top: 7px; }
+.trow.inset { padding: 0 4.5%; }
+#tryBox .tkey { flex: 1; min-width: 0; height: 48px; border-radius: 9px; background: var(--k); font-size: 19px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 0; user-select: none; transition: transform .08s, filter .08s; }
+.tkey small { font-size: 11px; color: var(--sub); font-family: "Noto Sans Sinhala", sans-serif; }
+#tryBox .tkey:active { transform: scale(.92); filter: brightness(1.5); }
+#tryBox .tkey.fn { background: var(--fn); font-size: 15px; }
+#tryBox .tkey.wide { flex: 1.5; }
+#tryBox .tkey.space { flex: 4.5; font-size: 13px; color: var(--sub); }
+#tryBox .tkey.enter, #tryBox .tkey.on { background: var(--ac); color: var(--on); }
+
+.example { color: var(--faint); font-size: 13px; margin-bottom: 10px; }
+.getit { display: flex; gap: 34px; justify-content: center; align-items: center; margin-top: 18px; text-align: left; }
+.steps { color: var(--dim); display: grid; gap: 8px; padding-left: 20px; font-size: 15px; }
+.steps b { color: var(--ink); }
+.qr img { display: block; margin: 0 auto; border-radius: 10px; }
+.qr figcaption { color: var(--faint); font-size: 12px; margin-top: 8px; text-align: center; max-width: 150px; }
+
+@media (max-width: 860px) {
+  #try { padding: 76px 8px 40px; justify-content: center; }
+  .trywrap h2 { font-size: 34px; margin-bottom: 14px; }
+  #tryBox { padding: 8px; }
+  .trow { gap: 4px; }
+  #tryBox .tkey { height: 46px; border-radius: 7px; }
+  .qr { display: none; }
+  body.typing #dots { display: none; }
+}
+
+/* one screen per dot: keep the try-it section inside shorter laptop windows */
+@media (min-width: 861px) and (max-height: 860px) {
+  #try { padding-top: 70px; padding-bottom: 14px; }
+  #try .eyebrow { display: none; }
+  .trywrap h2 { font-size: 36px; margin-bottom: 10px; }
+  #tryText { height: 52px; }
+  #tryBox .tkey { height: 40px; }
+  #tryBox { padding: 10px; }
+  .tscreen { padding: 8px 12px; margin-bottom: 4px; }
+  .trow { margin-top: 5px; }
+  #try .fine { margin-top: 8px; }
+}
+@media (min-width: 861px) and (max-height: 860px) { .panel { padding-top: 84px; padding-bottom: 30px; } #try { padding-top: 70px; padding-bottom: 14px; } }
+#dots { gap: 10px; }
+@media (min-width: 861px) and (max-height: 860px) {
+  .copy.mid.low { margin-top: 24vh; }
+  #download h2.big { font-size: 64px; margin-bottom: 16px; }
+  #download .getit { margin-top: 12px; }
+  #download .qr img { width: 96px; height: 96px; }
+}

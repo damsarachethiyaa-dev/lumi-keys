@@ -15,16 +15,20 @@
     var max = document.documentElement.scrollHeight - innerHeight;
     progress = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
     bar.style.transform = "scaleX(" + progress + ")";
-    // Fractional stage from the panels' real positions, so sections of any height line up with the 3D keyframes.
-    var mid = scrollY + innerHeight / 2, f = 0;
+    // Whole number while the screen is inside a section (so the keyboard is exactly on its mark at every dot),
+    // and a blend only while moving between two sections.
+    var y = scrollY, f = 0;
     for (var i = 0; i < panels.length; i++) {
-      var top = panels[i].offsetTop, c = top + panels[i].offsetHeight / 2;
-      var next = panels[i + 1];
-      if (!next) { f = i; break; }
-      var nc = next.offsetTop + next.offsetHeight / 2;
-      if (mid <= c) { f = i; break; }
-      if (mid < nc) { f = i + (mid - c) / (nc - c); break; }
-      f = i + 1;
+      var top = panels[i].offsetTop, end = top + Math.max(0, panels[i].offsetHeight - innerHeight);
+      if (y <= end + 1 || !panels[i + 1]) {
+        var prev = panels[i - 1];
+        if (!prev || y >= top - 1) f = i;
+        else {
+          var from = prev.offsetTop + Math.max(0, prev.offsetHeight - innerHeight);
+          f = i - 1 + clamp((y - from) / (top - from), 0, 1);
+        }
+        break;
+      }
     }
     stageF = f;
   }
@@ -132,13 +136,82 @@
     })(h, false);
   });
 
-  var dotsNav = document.getElementById("dots");
-  var dots = panels.map(function (p, i) {
-    var b = document.createElement("button"); b.type = "button";
-    b.setAttribute("aria-label", "Go to section " + (i + 1));
-    b.addEventListener("click", function () { scrollTo({ top: p.offsetTop + (p.classList.contains("hscroll") ? innerHeight * 0.6 : 0), behavior: reduce ? "auto" : "smooth" }); });
-    dotsNav.appendChild(b); return b;
+  /* ---------- stops: one dot each, and one wheel notch moves one dot ---------- */
+  var dotsNav = document.getElementById("dots"), stops = [], dots = [], target = -1, anim = 0, lastWheel = 0;
+  var root = document.documentElement;
+  function buildStops() {
+    var vh = innerHeight, max = root.scrollHeight - vh, list = [];
+    panels.forEach(function (p) {
+      var top = p.offsetTop, extra = p.offsetHeight - vh, n = 1;
+      if (p.classList.contains("hscroll") && extra > vh * 0.5) {
+        // enough stops for every card in the sideways gallery to be seen
+        n = Math.ceil(Math.max(0, document.getElementById("htrack").scrollWidth - innerWidth) / (innerWidth * 0.75)) + 1;
+      } else if (extra > vh * 0.06) n = Math.ceil(extra / (vh * 0.8)) + 1;     // taller than the screen
+      for (var i = 0; i < n; i++) {
+        var y = Math.round(Math.min(max, top + (n > 1 ? extra * i / (n - 1) : 0)));
+        if (!list.length || y - list[list.length - 1] > 12) list.push(y);
+      }
+    });
+    stops = list; target = -1;
+    dotsNav.textContent = "";
+    dots = stops.map(function (y, i) {
+      var b = document.createElement("button"); b.type = "button";
+      b.setAttribute("aria-label", "Go to stop " + (i + 1));
+      b.addEventListener("click", function () { go(i); });
+      dotsNav.appendChild(b); return b;
+    });
+    lastDot = -1; dirty = true;
+  }
+  function nearest() {
+    var best = 0;
+    for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - scrollY) < Math.abs(stops[best] - scrollY)) best = i;
+    return best;
+  }
+  function stop() { cancelAnimationFrame(anim); anim = 0; target = -1; root.style.scrollBehavior = ""; }
+  function go(i) {
+    i = clamp(i, 0, stops.length - 1);
+    stop(); target = i;
+    var from = scrollY, to = stops[i], t0 = performance.now(), dur = reduce ? 0 : 850;
+    root.style.scrollBehavior = "auto";
+    anim = requestAnimationFrame(function step(now) {
+      var k = dur ? clamp((now - t0) / dur, 0, 1) : 1;
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      scrollTo(0, from + (to - from) * e);
+      if (k < 1) anim = requestAnimationFrame(step); else stop();
+    });
+  }
+  function move(dir) {
+    if (target >= 0) return go(target + dir);                 // already moving: aim one further
+    var y = scrollY, i;
+    if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] > y + 4) return go(i); }
+    else for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - 4) return go(i);
+  }
+  // The text box and chip row on the try-it keyboard keep their own scrolling.
+  function canScrollInside(el, dy) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollHeight - el.clientHeight > 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
+        if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+      }
+    }
+    return false;
+  }
+  var desktop = window.matchMedia("(min-width: 861px)");
+  addEventListener("wheel", function (e) {
+    if (!desktop.matches || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || canScrollInside(e.target, e.deltaY)) return;
+    e.preventDefault();
+    var now = performance.now(), gap = now - lastWheel; lastWheel = now;
+    if (gap > 160) move(e.deltaY > 0 ? 1 : -1);      // one notch or one swipe; the tail of a swipe is ignored
+  }, { passive: false });
+  addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " " && e.target.closest && e.target.closest("button, a")) return;
+    var d = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1
+      : e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) ? -1 : 0;
+    if (d && desktop.matches) { e.preventDefault(); move(d); }
+    else if (desktop.matches && (e.key === "Home" || e.key === "End")) { e.preventDefault(); go(e.key === "Home" ? 0 : stops.length - 1); }
   });
+  // Menu links, the scrollbar and touch take over from a move in progress.
+  addEventListener("pointerdown", function () { if (anim) stop(); });
 
   var parts = panels.map(function (p) {
     return { p: p, copy: p.querySelector(".copy"), ghost: p.querySelector(".bignum"), h: p.classList.contains("hscroll"),
@@ -184,7 +257,7 @@
         c.copy.style.transform = "translate3d(0," + (r * 90).toFixed(1) + "px,0) scale(" + (1 - Math.min(Math.abs(r), 1) * 0.05).toFixed(3) + ")";
       } else if (c.copy) { c.copy.style.opacity = ""; c.copy.style.transform = ""; }
     });
-    var now = Math.round(stageF);
+    var now = nearest();
     if (now !== lastDot) { dots.forEach(function (d, i) { d.classList.toggle("on", i === now); }); lastDot = now; }
   }
 
@@ -199,10 +272,14 @@
       strip.style.transform = "translate3d(" + stripX.toFixed(1) + "px,0,0) skewX(" + clamp(-vel * 0.5, -14, 14).toFixed(2) + "deg)";
     }
     if (dirty && !reduce) { dirty = false; scrub(); }
-    else if (dirty) { dirty = false; var n = Math.round(stageF); dots.forEach(function (dd, i) { dd.classList.toggle("on", i === n); }); }
+    else if (dirty) { dirty = false; var n = nearest(); dots.forEach(function (dd, i) { dd.classList.toggle("on", i === n); }); }
     requestAnimationFrame(domLoop);
   }
   requestAnimationFrame(domLoop);
+  buildStops();
+  addEventListener("resize", function () { stop(); buildStops(); });
+  addEventListener("load", buildStops);                                   // fonts and pictures change heights
+  if (document.fonts) document.fonts.ready.then(buildStops);
 
   /* ---------- 3D keyboard ---------- */
   var canvas = document.getElementById("stage");
@@ -324,15 +401,17 @@
   function frames() {
     return wide ? [
       { x: 4.3, y: -0.2, rx: 0.95, ry: -0.42, rz: 0.10, s: 0.62, wave: 0.10, type: 0, si: 0, ex: 0 },   // hero
-      { x: -4.3, y: 0.0, rx: 1.12, ry: 0.46, rz: -0.08, s: 0.66, wave: 0.02, type: 1, si: 0, ex: 0 },   // feel
+      { x: 0.0, y: 4.5, rx: 1.05, ry: 0.0, rz: 0.0, s: 0.30, wave: 0.02, type: 0, si: 0, ex: 0 },     // try it (hidden)
+      { x: -4.65, y: 0.0, rx: 1.12, ry: 0.46, rz: -0.08, s: 0.56, wave: 0.02, type: 1, si: 0, ex: 0 },   // feel
       { x: 4.2, y: 0.1, rx: 1.30, ry: -0.22, rz: 0.05, s: 0.68, wave: 0.03, type: 0.6, si: 1, ex: 0 },  // sinhala
       { x: -4.2, y: 0.3, rx: 0.80, ry: 0.62, rz: -0.14, s: 0.60, wave: 0.05, type: 0, si: 0, ex: 0.55 },// clipboard
       { x: 4.4, y: 0.0, rx: 0.62, ry: -0.85, rz: 0.18, s: 0.60, wave: 0.05, type: 0, si: 0, ex: 1 },    // ai
       { x: 0.0, y: 2.9, rx: 1.02, ry: 0.0, rz: 0.0, s: 0.36, wave: 0.10, type: 0.8, si: 0, ex: 0 },     // gallery
       { x: 0.0, y: 2.5, rx: 1.05, ry: 0.0, rz: 0.0, s: 0.46, wave: 0.14, type: 0, si: 0, ex: 0.18 },    // numbers
-      { x: 0.0, y: 1.9, rx: 0.98, ry: 0.0, rz: 0.0, s: 0.78, wave: 0.16, type: 0, si: 0, ex: 0 }        // download
+      { x: 0.0, y: 2.75, rx: 0.98, ry: 0.0, rz: 0.0, s: 0.42, wave: 0.16, type: 0, si: 0, ex: 0 }        // download
     ] : [
       { x: 0, y: 2.6, rx: 0.98, ry: -0.25, rz: 0.06, s: 0.36, wave: 0.10, type: 0, si: 0, ex: 0 },
+      { x: 0, y: 4.5, rx: 1.05, ry: 0.0, rz: 0.0, s: 0.30, wave: 0.02, type: 0, si: 0, ex: 0 },
       { x: 0, y: 2.7, rx: 1.12, ry: 0.28, rz: -0.05, s: 0.38, wave: 0.02, type: 1, si: 0, ex: 0 },
       { x: 0, y: 2.7, rx: 1.30, ry: -0.12, rz: 0.03, s: 0.39, wave: 0.03, type: 0.6, si: 1, ex: 0 },
       { x: 0, y: 2.45, rx: 0.85, ry: 0.40, rz: -0.10, s: 0.34, wave: 0.05, type: 0, si: 0, ex: 0.5 },
@@ -343,7 +422,7 @@
     ];
   }
   // Whole turns the keyboard has made by each section: it spins once on the way between some of them.
-  var TURNS = [0, 1, 1, 2, 2, 3, 3, 4];
+  var TURNS = [0, 0, 1, 1, 2, 2, 3, 3, 4];
   function withTurns(list) { list.forEach(function (f, i) { f.turn = TURNS[i] || 0; }); return list; }
   var F = withTurns(frames());
   function sample(f) {
@@ -376,7 +455,7 @@
     var want = sample(stageF);
     if (!cur) { cur = want; if (!reduce) { cur.ex = 1.5; cur.s *= 0.7; cur.turn -= 0.35; } }
     // Ease toward the scroll position, so fast scrolling still glides.
-    var ease = reduce ? 1 : 1 - Math.pow(0.0015, dt);
+    var ease = reduce ? 1 : 1 - Math.pow(0.00004, dt);
     for (var k in want) cur[k] = lerp(cur[k], want[k], ease);
     mouse.sx = lerp(mouse.sx, mouse.x, 0.06); mouse.sy = lerp(mouse.sy, mouse.y, 0.06);
 
@@ -405,7 +484,7 @@
       key.press = lerp(key.press, press, 0.35);
       var wave = reduce ? 0 : Math.sin(t * 2 + key.home.x * 0.55 + key.home.z * 0.9 + key.phase * 0.15) * cur.wave;
       // The download section sends a bright ripple across the keys.
-      var ripple = stageF > 6.4 && !reduce ? Math.max(0, Math.sin(t * 2.4 - key.home.x * 0.5 - key.home.z * 0.3)) : 0;
+      var ripple = stageF > 7.4 && !reduce ? Math.max(0, Math.sin(t * 2.4 - key.home.x * 0.5 - key.home.z * 0.3)) : 0;
       var ex = cur.ex;
       var floaty = ex > 0.01 && !reduce ? Math.sin(t * 1.1 + key.phase) * 0.16 * ex : 0;
       key.g.position.set(
@@ -414,7 +493,7 @@
         key.home.z * (1 + ex * 0.55));
       key.g.rotation.set(key.tilt.x * ex + floaty * 0.5, key.tilt.y * ex, key.tilt.z * ex);
       var s = 1 - key.press * 0.07; key.g.scale.set(s, 1, s);
-      key.mesh.material.emissiveIntensity = key.press * 0.9 + ripple * 0.35 * smooth(stageF - 6.4);
+      key.mesh.material.emissiveIntensity = key.press * 0.9 + ripple * 0.35 * smooth(stageF - 7.4);
       if (key.si) { key.si.material.opacity = cur.si; key.label.material.opacity = 1 - cur.si; }
     }
     tealLight.intensity = 0.55 + Math.sin(t * 1.1) * 0.12; purpleLight.intensity = 0.6 + Math.cos(t * 0.9) * 0.12;
